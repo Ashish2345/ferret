@@ -1,0 +1,184 @@
+/* Ferret: black and white. See DESIGN.md. One black action per screen; colour in content comes only from the files. */
+@import "@fontsource-variable/geist";
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;          /* window */
+  --side: #fafafa;        /* sidebar */
+  --card: #ffffff;
+  --soft: #f4f4f4;        /* wells, icon tiles */
+  --line: #ebebeb;
+  --line-2: #f0f0f0;      /* dividers inside cards */
+  --ink: #171717;
+  --ink-2: #525252;
+  --ink-3: #666666;       /* 5.7:1 on white */
+  --ink-4: #8f8f8f;       /* decorative only */
+  --pine: #171717;        /* the one action colour: black */
+  --pine-hover: #000000;
+  --lime: #ffffff;
+  --sel: #f2f2f2;         /* selected rows */
+  --sel-line: #e3e3e3;
+  --hover: #f5f5f5;
+  --key-edge: #dadada;
+  --ok: #16a34a;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --bar: rgba(255, 255, 255, 0.92);   /* sticky footers */
+  --solid: #171717;       /* black fills: chips, switches, selected pills */
+  --solid-hover: #000000;
+  --on-solid: #ffffff;    /* text and ticks on --solid */
+  --soft2: #fafafa;       /* faint panels */
+  --track: #ededed;       /* bars, tracks, quiet badges */
+  --line-strong: #d4d4d4; /* hover borders, dashed outlines */
+  --quick-bg: rgba(255, 255, 255, 0.86);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.2);
+  --shadow-pop: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 32px 80px -24px rgba(0, 0, 0, 0.4);
+
+  font-family: "Geist Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11" 1;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body { overflow: hidden; user-select: none; background: var(--bg); transition: background 0.2s; }
+
+/* Glass: the desktop shows through the window (acrylic). Same greys, just translucent. */
+html.glass {
+  --bg: rgba(255, 255, 255, 0.58);
+  --side: rgba(248, 248, 248, 0.42);
+  --card: rgba(255, 255, 255, 0.72);
+  --soft: rgba(0, 0, 0, 0.045);
+  --line: rgba(0, 0, 0, 0.09);
+  --line-2: rgba(0, 0, 0, 0.06);
+  --hover: rgba(0, 0, 0, 0.04);
+  --sel: rgba(0, 0, 0, 0.06);
+  --bar: rgba(255, 255, 255, 0.6);
+}
+/* Dark: same layout and one-action rule, inverted. White is the action colour here. */
+html.dark {
+  color-scheme: dark;
+  --bg: #0c0c0c;
+  --side: #111111;
+  --card: #171717;
+  --soft: #1f1f1f;
+  --soft2: #141414;
+  --line: #262626;
+  --line-2: #202020;
+  --line-strong: #3a3a3a;
+  --track: #2a2a2a;
+  --ink: #ededed;
+  --ink-2: #b4b4b4;
+  --ink-3: #8f8f8f;
+  --ink-4: #6b6b6b;
+  --pine: #fafafa;
+  --pine-hover: #ffffff;
+  --solid: #fafafa;
+  --solid-hover: #ffffff;
+  --on-solid: #0a0a0a;
+  --lime: #0a0a0a;
+  --sel: #222222;
+  --sel-line: #333333;
+  --hover: #1b1b1b;
+  --key-edge: #3a3a3a;
+  --bar: rgba(12, 12, 12, 0.92);
+  --quick-bg: rgba(23, 23, 23, 0.9);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -16px rgba(0, 0, 0, 0.8);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 32px 80px -24px rgba(0, 0, 0, 0.9);
+}
+html.dark .selbar { background: #262626; box-shadow: 0 0 0 1px #333, 0 8px 28px rgba(0, 0, 0, 0.5); }
+html.dark img { opacity: 0.94; }
+
+html[data-window="quick"] body { background: transparent; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; border-radius: 8px; }
+
+h1, h2 { letter-spacing: -0.03em; font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Buttons: one pine primary per screen, white secondary, quiet ghost. */
+.btn {
+  height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 500; transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--pine); border-color: var(--pine); color: var(--on-solid); font-weight: 600; }
+.btn.primary:hover { background: var(--pine-hover); border-color: var(--pine-hover); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.ghost:hover { background: var(--soft); color: var(--ink); }
+.btn.big { height: 48px; padding: 0 24px; border-radius: 12px; font-size: 15px; }
+.btn.small { height: 32px; padding: 0 12px; font-size: 12.5px; border-radius: 8px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary:disabled { background: var(--track); border-color: var(--track); color: var(--ink-3); opacity: 1; }
+.btn .kc { background: rgba(255, 255, 255, 0.16); border-color: transparent; color: inherit; }
+
+/* Key caps */
+.kc {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 6px;
+  background: var(--card); border: 1px solid var(--line-strong);
+  color: var(--ink-2); font-size: 11px; font-weight: 500; line-height: 1; font-family: inherit;
+}
+
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+
+/* Understood-as chips */
+.chip {
+  height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 6px 0 12px;
+  border-radius: 999px; background: var(--sel); font-size: 13px; color: var(--ink); font-weight: 500; border: 1px solid var(--sel-line);
+}
+.chip b { font-weight: 600; }
+.chip button {
+  width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: var(--pine);
+  display: flex; align-items: center; justify-content: center;
+}
+.chip button:hover { background: rgba(0, 0, 0, 0.1); }
+
+/* Checkbox */
+input[type="checkbox"] {
+  appearance: none; width: 22px; height: 22px; margin: 0; flex-shrink: 0; border-radius: 6px;
+  border: 1.5px solid var(--line-strong); background: var(--card); cursor: pointer; display: grid; place-items: center;
+  transition: background 0.12s, border-color 0.12s;
+}
+input[type="checkbox"]:checked { background: var(--pine); border-color: var(--pine); }
+input[type="checkbox"]:indeterminate { background: var(--pine); border-color: var(--pine); }
+input[type="checkbox"]:indeterminate::after { content: ""; width: 10px; height: 2.2px; border-radius: 2px; background: var(--on-solid); }
+input[type="checkbox"]:checked::after {
+  content: ""; width: 10px; height: 5px; border-left: 2.2px solid var(--on-solid); border-bottom: 2.2px solid var(--on-solid);
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.16); border-radius: 5px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, 0.28); }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Explorer-style item check box: shows on hover, and on every item once something is picked. */
+.chk { width: 18px; height: 18px; flex-shrink: 0; padding: 0; border-radius: 5px; border: 1.5px solid #a3a3a3; background: var(--card); display: grid; place-items: center; color: var(--on-solid); opacity: 0; transition: opacity .1s; cursor: pointer; }
+.chk svg { opacity: 0; }
+.chk.on { background: var(--solid); border-color: var(--solid); opacity: 1; }
+.chk.on svg { opacity: 1; }
+.chk.part { background: var(--solid); border-color: var(--solid); opacity: 1; }
+:hover > .chk, :hover > * > .chk, .picking .chk, .chk:focus-visible { opacity: 1; }
+.selbar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 2px; padding: 5px 6px 5px 14px; border-radius: 12px; background: #171717; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.22); font-size: 13px; white-space: nowrap; animation: selbar-in .16s ease-out; }
+.selbar b { font-weight: 600; margin-right: 8px; }
+.selbar button { height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: #e5e5e5; font: inherit; font-size: 12.5px; cursor: pointer; }
+.selbar button:hover { background: #333; color: #fff; }
+.selbar button.danger:hover { background: #7f1d1d; }
+.selbar .x { padding: 0 8px; color: #a3a3a3; }
+@keyframes selbar-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.selbar.stick { position: sticky; left: auto; bottom: 16px; transform: none; width: fit-content; margin: 12px auto 0; animation: none; }

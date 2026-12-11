@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ferret design preview</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/bricolage-grotesque/opsz.css">
+<style>
+  .dark {
+    --night:#1A1730; --panel:#231F3D; --raised:#2E2950; --ink:#EEEBFA; --dim:#9D98BD; --iris:#7C63FF; --hl:#FFC53D; --hl-ink:#1A1730; --line:rgba(255,255,255,.07);
+  }
+  .light {
+    --night:#F6F5FB; --panel:#FFFFFF; --raised:#EEECF7; --ink:#1B1830; --dim:#6A6688; --iris:#5B3FF0; --hl:#FFD45E; --hl-ink:#1B1830; --line:rgba(27,24,48,.08);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:40px; background:#0d0c14; font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color:#ddd; display:flex; flex-direction:column; gap:48px; align-items:center; }
+  h2 { font-family:"Bricolage Grotesque Variable"; font-weight:600; font-size:18px; margin:0 0 14px; color:#bdb8dd; }
+  .stage { padding:48px; border-radius:20px; background:
+      radial-gradient(1200px 500px at 20% 0%, #3b5f9a 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, #7a4b8f 0%, transparent 60%), #24304a; }
+  .stage.lightbg { background: radial-gradient(1000px 500px at 20% 0%, #c9dcf5, transparent 60%), radial-gradient(900px 500px at 100% 100%, #f1d6e6, transparent 60%), #dfe5ef; }
+
+  /* ---------- quick ---------- */
+  .pop { width:760px; border-radius:16px; background:var(--panel); color:var(--ink); overflow:hidden;
+    box-shadow:0 0 0 1px var(--line), 0 24px 60px rgba(8,6,20,.55), 0 4px 12px rgba(8,6,20,.3); }
+  .bar { display:flex; align-items:center; gap:14px; padding:18px 20px 10px; }
+  .mark { width:28px; height:28px; border-radius:8px; background:var(--iris); display:grid; place-items:center; flex-shrink:0; }
+  .q { flex:1; font-family:"Bricolage Grotesque Variable"; font-size:24px; font-weight:500; letter-spacing:-.01em; }
+  .caret { display:inline-block; width:2px; height:26px; background:var(--iris); vertical-align:-5px; margin-left:1px; }
+  .cap { font-size:11px; font-weight:600; color:var(--dim); height:22px; min-width:22px; padding:0 7px; border-radius:6px; background:var(--raised); display:inline-flex; align-items:center; justify-content:center; box-shadow: inset 0 -1.5px 0 rgba(0,0,0,.25); }
+  .chips { display:flex; gap:6px; padding:0 20px 14px 62px; align-items:center; font-size:12px; color:var(--dim); }
+  .chip { height:24px; padding:0 10px; border-radius:6px; display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12px; }
+  .split { display:flex; border-top:1px solid var(--line); height:340px; }
+  .list { flex:1; padding:8px; position:relative; }
+  .row { height:52px; display:flex; align-items:center; gap:12px; padding:0 12px; border-radius:10px; position:relative; }
+  .row.sel { background:var(--iris); color:#fff; }
+  .row.sel .sub, .row.sel .t { color:rgba(255,255,255,.75); }
+  .tile { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; color:#fff; font-size:9px; font-weight:800; letter-spacing:.02em; flex-shrink:0; position:relative; overflow:hidden; }
+  .tile.img { background-size:cover; background-position:center; }
+  .m { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .n { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sub { font-size:12px; color:var(--dim); }
+  .t { font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  mark { background:var(--hl); color:var(--hl-ink); border-radius:4px; padding:0 2px; margin:0 -1px; box-decoration-break:clone; }
+  .row.sel mark, .mrow.sel mark { color:#1A1730; }
+  .prev { width:270px; border-left:1px solid var(--line); padding:18px; display:flex; flex-direction:column; gap:10px; }
+  .sheet { height:180px; border-radius:12px; background:var(--raised); display:grid; place-items:center; }
+  .page { width:110px; height:142px; background:#fff; border-radius:4px; box-shadow:0 8px 24px rgba(0,0,0,.35); padding:14px 12px; display:flex; flex-direction:column; gap:6px; }
+  .page i { display:block; height:5px; border-radius:3px; background:#e4e1ef; }
+  .pn { font-family:"Bricolage Grotesque Variable"; font-weight:600; font-size:16px; line-height:1.25; }
+  .crumbs { font-size:12px; color:var(--dim); }
+  .meta { display:grid; grid-template-columns:70px 1fr; gap:6px; font-size:12px; } .meta span:nth-child(odd){color:var(--dim);}
+  .act { height:44px; display:flex; align-items:center; gap:14px; padding:0 14px 0 20px; border-top:1px solid var(--line); font-size:12px; color:var(--dim); }
+  .act .speed { display:flex; align-items:center; gap:6px; }
+  .act .speed b { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  .act .r { margin-left:auto; display:flex; gap:16px; align-items:center; }
+  .act .r span { display:flex; gap:6px; align-items:center; color:var(--ink); }
+  .act .r .primary { font-weight:600; }
+
+  /* ---------- main ---------- */
+  .win { width:1100px; height:640px; border-radius:10px; background:var(--night); color:var(--ink); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 0 0 1px var(--line), 0 30px 80px rgba(0,0,0,.5); }
+  .tb { height:52px; display:flex; align-items:center; padding:0 0 0 16px; gap:12px; }
+  .brand { width:196px; display:flex; align-items:center; gap:10px; font-family:"Bricolage Grotesque Variable"; font-weight:700; font-size:16px; }
+  .brand .mark { width:24px; height:24px; border-radius:7px; }
+  .sb { flex:1; display:flex; justify-content:center; }
+  .sbox { width:560px; height:36px; border-radius:10px; background:var(--raised); display:flex; align-items:center; gap:10px; padding:0 8px 0 12px; font-size:14px; box-shadow: 0 0 0 2px var(--iris); }
+  .sbox .tx { flex:1; }
+  .wc { display:flex; align-self:flex-start; } .wc span { width:46px; height:36px; display:grid; place-items:center; color:var(--dim); font-size:12px; }
+  .body { flex:1; display:flex; min-height:0; }
+  .side { width:212px; padding:6px 10px 16px; display:flex; flex-direction:column; gap:2px; font-size:14px; }
+  .nav { height:38px; display:flex; align-items:center; gap:12px; padding:0 12px; border-radius:10px; color:var(--dim); }
+  .nav.on { background:var(--panel); color:var(--ink); font-weight:600; }
+  .nav .c { margin-left:auto; font-size:12px; }
+  .stat { margin-top:auto; padding:14px 12px; border-radius:12px; background:var(--panel); display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
+  .stat b { font-family:"Bricolage Grotesque Variable"; font-size:22px; color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
+  .content { flex:1; display:flex; background:var(--panel); border-top-left-radius:14px; min-width:0; }
+  .res { flex:1; padding:18px 14px 10px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .rh { display:flex; align-items:baseline; gap:10px; padding:0 10px; }
+  .rh h1 { margin:0; font-family:"Bricolage Grotesque Variable"; font-size:22px; font-weight:700; letter-spacing:-.01em; }
+  .rh .r { margin-left:auto; font-size:12px; color:var(--dim); }
+  .mrow { height:48px; display:flex; align-items:center; gap:12px; padding:0 10px; border-radius:10px; font-size:13px; }
+  .mrow.sel { background:var(--iris); color:#fff; }
+  .mrow.sel .w, .mrow.sel .s { color:rgba(255,255,255,.75); }
+  .mrow .tile { width:30px; height:30px; border-radius:8px; }
+  .mrow .nm { flex:1; font-weight:600; font-size:14px; }
+  .mrow .w { width:190px; color:var(--dim); font-size:12px; }
+  .mrow .s { width:120px; text-align:right; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; }
+  .det { width:310px; border-left:1px solid var(--line); padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .det .sheet { height:200px; background-size:cover; background-position:center; }
+  .btns { display:flex; gap:8px; }
+  .btn { height:36px; border-radius:10px; padding:0 14px; display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; background:var(--raised); color:var(--ink); }
+  .btn.p { background:var(--iris); color:#fff; flex:1; justify-content:center; }
+  .btn .cap { background:rgba(255,255,255,.18); color:#fff; box-shadow:none; }
+</style>
+</head>
+<body>
+
+<div>
+<h2>Quick search, dark (follows Windows)</h2>
+<div class="stage">
+  <div class="pop dark">
+    <div class="bar">
+      <span class="mark"><svg width="14" height="14" viewBox="0 0 12 12"><rect x="2" y="2.5" width="8" height="1.8" rx=".9" fill="#fff"/><rect x="2" y="5.1" width="6" height="1.8" rx=".9" fill="#fff" fill-opacity=".85"/><rect x="2" y="7.7" width="4" height="1.8" rx=".9" fill="#fff" fill-opacity=".7"/></svg></span>
+      <div class="q">pdf inv last month<span class="caret"></span></div>
+      <span class="cap">Esc</span>
+    </div>
+    <div class="chips">
+      <span class="chip" style="background:rgba(255,90,78,.16);color:#FF8A80">PDF</span>
+      <span class="chip" style="background:rgba(124,99,255,.18);color:#B3A5FF">Last month</span>
+      <span>name has “inv”</span>
+    </div>
+    <div class="split">
+      <div class="list">
+        <div class="row sel"><span class="tile" style="background:#FF5A4E">PDF</span><span class="m"><span class="n"><mark>Inv</mark>oice_INV-4471.pdf</span><span class="sub">Documents › Bills · 182 KB</span></span><span class="t">Nov 28</span></div>
+        <div class="row"><span class="tile" style="background:#FF5A4E">PDF</span><span class="m"><span class="n"><mark>Inv</mark>oice_INV-4470.pdf</span><span class="sub">Documents › Bills · 176 KB</span></span><span class="t">Nov 21</span></div>
+        <div class="row"><span class="tile" style="background:#FF5A4E">PDF</span><span class="m"><span class="n">Hotel_<mark>inv</mark>oice_Pokhara.pdf</span><span class="sub">Downloads · 94 KB</span></span><span class="t">Nov 14</span></div>
+        <div class="row"><span class="tile" style="background:#FF5A4E">PDF</span><span class="m"><span class="n">Server_<mark>inv</mark>entory_Q4.pdf</span><span class="sub">Work › Ops · 1.2 MB</span></span><span class="t">Nov 9</span></div>
+        <div class="row"><span class="tile" style="background:#FF5A4E">PDF</span><span class="m"><span class="n"><mark>Inv</mark>itation_Wedding.pdf</span><span class="sub">Downloads · 3.4 MB</span></span><span class="t">Nov 3</span></div>
+        <div class="row"><span class="tile" style="background:#FF5A4E">PDF</span><span class="m"><span class="n">Tax_<mark>inv</mark>oice_Daraz.pdf</span><span class="sub">Downloads · 61 KB</span></span><span class="t">Nov 1</span></div>
+      </div>
+      <div class="prev">
+        <div class="sheet"><div class="page"><i style="width:50%;background:#FF5A4E"></i><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i><i style="width:90%"></i><i style="width:40%"></i></div></div>
+        <div class="pn">Invoice_INV-4471.pdf</div>
+        <div class="crumbs">This PC › Documents › Bills</div>
+        <div class="meta"><span>Changed</span><span>Nov 28, 2026, 10:42</span><span>Size</span><span>182 KB</span></div>
+      </div>
+    </div>
+    <div class="act">
+      <span class="speed"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7 0L1 7h4l-1 5 6-7H6z" fill="#FFC53D"/></svg><b>0.38 ms</b> · 6 of 214,882 files</span>
+      <span class="r">
+        <span>Open in Ferret <span class="cap">Tab</span></span>
+        <span>Show in folder <span class="cap">Ctrl</span><span class="cap">↵</span></span>
+        <span class="primary">Open <span class="cap">↵</span></span>
+      </span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div>
+<h2>Quick search, light</h2>
+<div class="stage lightbg">
+  <div class="pop light">
+    <div class="bar">
+      <span class="mark"><svg width="14" height="14" viewBox="0 0 12 12"><rect x="2" y="2.5" width="8" height="1.8" rx=".9" fill="#fff"/><rect x="2" y="5.1" width="6" height="1.8" rx=".9" fill="#fff" fill-opacity=".85"/><rect x="2" y="7.7" width="4" height="1.8" rx=".9" fill="#fff" fill-opacity=".7"/></svg></span>
+      <div class="q">photos everest<span class="caret"></span></div>
+      <span class="cap">Esc</span>
+    </div>
+    <div class="chips">
+      <span class="chip" style="background:rgba(242,85,156,.14);color:#C22E73">Pictures</span>
+      <span>name has “everest”</span>
+    </div>
+    <div class="split" style="height:280px">
+      <div class="list">
+        <div class="row sel"><span class="tile img" style="background-image:linear-gradient(160deg,#8fb8e8,#e9eef6 55%,#6a7f99)"></span><span class="m"><span class="n"><mark>Everest</mark>_basecamp_sunrise.jpg</span><span class="sub">Pictures › Treks · 4.1 MB</span></span><span class="t">Oct 12</span></div>
+        <div class="row"><span class="tile img" style="background-image:linear-gradient(160deg,#f2b36b,#c95f4a 60%,#4d3b5c)"></span><span class="m"><span class="n"><mark>Everest</mark>_view_kala_patthar.jpg</span><span class="sub">Pictures › Treks · 3.8 MB</span></span><span class="t">Oct 11</span></div>
+        <div class="row"><span class="tile img" style="background-image:linear-gradient(160deg,#7fa6a0,#dfe8e3 50%,#4b6b66)"></span><span class="m"><span class="n">Namche_to_<mark>everest</mark>_trail.png</span><span class="sub">Pictures › Treks · 2.2 MB</span></span><span class="t">Oct 9</span></div>
+        <div class="row"><span class="tile" style="background:#A35BFF">MP4</span><span class="m"><span class="n"><mark>Everest</mark>_flight_timelapse.mp4</span><span class="sub">Videos · 412 MB</span></span><span class="t">Oct 8</span></div>
+      </div>
+      <div class="prev">
+        <div class="sheet" style="background:linear-gradient(160deg,#8fb8e8,#e9eef6 55%,#6a7f99)"></div>
+        <div class="pn">Everest_basecamp_sunrise.jpg</div>
+        <div class="crumbs">This PC › Pictures › Treks</div>
+      </div>
+    </div>
+    <div class="act">
+      <span class="speed"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7 0L1 7h4l-1 5 6-7H6z" fill="#E0A800"/></svg><b>0.21 ms</b> · 4 of 214,882 files</span>
+      <span class="r"><span>Show in folder <span class="cap">Ctrl</span><span class="cap">↵</span></span><span class="primary">Open <span class="cap">↵</span></span></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div>
+<h2>Main window, dark</h2>
+<div class="win dark">
+  <div class="tb">
+    <div class="brand"><span class="mark"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="2.5" width="8" height="1.8" rx=".9" fill="#fff"/><rect x="2" y="5.1" width="6" height="1.8" rx=".9" fill="#fff" fill-opacity=".85"/><rect x="2" y="7.7" width="4" height="1.8" rx=".9" fill="#fff" fill-opacity=".7"/></svg></span>Ferret</div>
+    <div class="sb"><div class="sbox"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="4.5"/><path d="M9.5 9.5l3.5 3.5"/></svg><span class="tx">trek<span class="caret" style="height:18px;vertical-align:-3px"></span></span><span class="cap">Ctrl F</span></div></div>
+    <div class="wc"><span>—</span><span>☐</span><span>✕</span></div>
+  </div>
+  <div class="body">
+    <div class="side">
+      <div class="nav on"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6L14 14"/></svg>Search</div>
+      <div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.8 4.2v8.3h12.4V5.6H8L6.6 3.6H2.4z"/></svg>Places<span class="c">4</span></div>
+      <div class="stat"><b>214,882</b>files ready to find<span style="margin-top:6px">Quick search <span class="cap">Ctrl</span> <span class="cap">Alt</span> <span class="cap">Space</span></span></div>
+    </div>
+    <div class="content">
+      <div class="res">
+        <div class="rh"><h1>38 files</h1><span class="r">⚡ 0.29 ms</span></div>
+        <div class="mrow sel"><span class="tile img" style="background-image:linear-gradient(160deg,#8fb8e8,#e9eef6 55%,#6a7f99)"></span><span class="nm"><mark>Trek</mark>_map_annapurna.jpg</span><span class="w">Pictures › Treks</span><span class="s">5.2 MB · Oct 12</span></div>
+        <div class="mrow"><span class="tile" style="background:#18B377">XLS</span><span class="nm"><mark>Trek</mark>_budget_2026.xlsx</span><span class="w">Documents › Travel</span><span class="s">48 KB · Sep 30</span></div>
+        <div class="mrow"><span class="tile" style="background:#3D8BFF">DOC</span><span class="nm">Packing_list_<mark>trek</mark>.docx</span><span class="w">Documents › Travel</span><span class="s">22 KB · Sep 28</span></div>
+        <div class="mrow"><span class="tile" style="background:#FF5A4E">PDF</span><span class="nm"><mark>Trek</mark>king_permit_TIMS.pdf</span><span class="w">Downloads</span><span class="s">310 KB · Sep 20</span></div>
+        <div class="mrow"><span class="tile" style="background:#A35BFF">MP4</span><span class="nm">Day3_<mark>trek</mark>_drone.mp4</span><span class="w">Videos › Treks</span><span class="s">1.1 GB · Oct 14</span></div>
+        <div class="mrow"><span class="tile" style="background:#C99A2E">ZIP</span><span class="nm"><mark>Trek</mark>_photos_backup.zip</span><span class="w">Backups</span><span class="s">2.4 GB · Oct 20</span></div>
+      </div>
+      <div class="det">
+        <div class="sheet" style="background:linear-gradient(160deg,#8fb8e8,#e9eef6 55%,#6a7f99)"></div>
+        <div class="pn">Trek_map_annapurna.jpg</div>
+        <div class="crumbs">This PC › Pictures › Treks</div>
+        <div class="btns"><span class="btn p">Open <span class="cap">↵</span></span><span class="btn">Show in folder</span></div>
+        <div class="meta"><span>Picture</span><span>5.2 MB</span><span>Changed</span><span>Oct 12, 2026, 07:10</span><span>Created</span><span>Oct 12, 2026, 07:10</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</body>
+</html>

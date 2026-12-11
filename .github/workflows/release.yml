@@ -1,0 +1,48 @@
+name: Release
+
+# Push a tag like v0.2.0 to build the installer and open a draft release with it.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/window/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/window
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/window
+          # The version comes from apps/window/src-tauri/tauri.conf.json, so a manual run
+          # makes the same tag a pushed one would.
+          tagName: v__VERSION__
+          releaseName: Ferret v__VERSION__
+          releaseBody: |
+            **Download `Ferret_*_x64-setup.exe` below and run it.** It installs for your account only (no admin prompt).
+
+            The installer isn't code-signed yet: if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
+
+            See the README for what's in Ferret and how it keeps your files private.
+          releaseDraft: true
+          prerelease: false

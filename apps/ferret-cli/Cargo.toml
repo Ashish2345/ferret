@@ -1,0 +1,17 @@
+[package]
+name = "ferret-cli"
+description = "Developer command line: scan folders, search names, show stats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ferret"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ferret-index.workspace = true
+ferret-store.workspace = true

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ferret: three directions</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 36px 40px 48px; background: #e9e9ec; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .col h2 { font: 600 15px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0 0 4px; color: #1d1d1f; }
+  .col p { margin: 0 0 14px; font-size: 12.5px; color: #66666e; line-height: 1.45; min-height: 36px; }
+  .stage { height: 560px; border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .pop { width: 92%; }
+  .row { display: flex; align-items: center; gap: 11px; }
+  .name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .name b { font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name span { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .thumb { width: 26px; height: 26px; border-radius: 5px; flex-shrink: 0; background-size: cover; }
+  .kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 500; }
+
+  /* ---------- A. Glass (dark, translucent, Raycast / Spotlight) ---------- */
+  .a .stage { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23485d78'/%3E%3Cstop offset='.55' stop-color='%23a7a3a6'/%3E%3Cstop offset='1' stop-color='%233b3a3f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='300' fill='url(%23g)'/%3E%3Cpath d='M0 210 L70 150 L120 185 L190 110 L250 170 L310 130 L400 200 L400 300 L0 300Z' fill='%23302f36'/%3E%3Cpath d='M190 110 L210 128 L200 126 L186 116Z' fill='%23e8e6ea'/%3E%3C/svg%3E") center/cover; }
+  .a .pop { border-radius: 14px; background: rgba(30, 30, 34, 0.72); backdrop-filter: blur(40px) saturate(1.6); color: #f2f2f4; box-shadow: 0 0 0 0.5px rgba(255,255,255,.14) inset, 0 0 0 0.5px rgba(0,0,0,.6), 0 22px 50px rgba(0,0,0,.45); overflow: hidden; }
+  .a .bar { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 50px; }
+  .a .bar .q { flex: 1; font-size: 17px; font-weight: 400; }
+  .a .bar svg { opacity: .55; }
+  .a .sep { height: 1px; background: rgba(255,255,255,.08); }
+  .a .list { padding: 6px; }
+  .a .lab { font-size: 11px; color: rgba(255,255,255,.45); padding: 8px 10px 4px; font-weight: 500; }
+  .a .row { height: 42px; padding: 0 10px; border-radius: 8px; }
+  .a .row.sel { background: rgba(255,255,255,.1); }
+  .a .name span, .a .time { color: rgba(255,255,255,.45); }
+  .a .foot { height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; border-top: 1px solid rgba(255,255,255,.08); font-size: 11.5px; color: rgba(255,255,255,.5); background: rgba(255,255,255,.02); }
+  .a .foot .r { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .a .foot .r span { display: flex; align-items: center; gap: 6px; }
+  .a .foot b { color: #f2f2f4; font-weight: 500; }
+  .a .kbd { background: rgba(255,255,255,.1); color: rgba(255,255,255,.7); }
+  .a .logo { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(180deg, #fff, #cfcfd6); }
+
+  /* ---------- B. Paper (light, double shell, outline icons) ---------- */
+  .b .stage { background: #f4f4f5; }
+  .b .pop { border-radius: 16px; background: #f4f4f6; padding: 5px; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.04), 0 16px 40px -8px rgba(30,30,50,.14); color: #1f1f24; }
+  .b .bar { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; background: #fff; border-radius: 11px; box-shadow: 0 0 0 1px rgba(0,0,0,.05); }
+  .b .bar .q { flex: 1; font-size: 15px; }
+  .b .bar svg { color: #9a9aa3; }
+  .b .card { margin-top: 5px; background: #fff; border-radius: 11px; box-shadow: 0 0 0 1px rgba(0,0,0,.05); padding: 6px; }
+  .b .lab { font-size: 11.5px; color: #8e8e98; padding: 8px 8px 6px; }
+  .b .pills { display: flex; gap: 6px; padding: 0 8px 6px; }
+  .b .pill { height: 26px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 7px; border: 1px solid #e6e6ea; font-size: 12px; color: #3a3a42; }
+  .b .pill.on { background: #f1f1f4; border-color: #dcdce2; }
+  .b .row { height: 40px; padding: 0 8px; border-radius: 8px; }
+  .b .row.sel { background: #f0f3fa; }
+  .b .row.sel b { color: #2b55c9; }
+  .b .name span, .b .time { color: #9a9aa3; }
+  .b .foot { display: flex; align-items: center; gap: 10px; padding: 8px 10px 4px; font-size: 11px; color: #a0a0a8; }
+  .b .foot .r { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .b .kbd { background: #fff; box-shadow: 0 0 0 1px #e3e3e8; color: #8a8a94; }
+
+  /* ---------- C. Native (Windows 11 Fluent, Mica, system accent) ---------- */
+  .c .stage { background: linear-gradient(135deg, #d9e4f3, #eef0f6 45%, #e6dff0); }
+  .c .pop { border-radius: 8px; background: rgba(243, 243, 243, 0.86); backdrop-filter: blur(30px) saturate(1.4); color: #1b1b1b; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 32px 64px rgba(0,0,0,.18), 0 2px 21px rgba(0,0,0,.12); overflow: hidden; }
+  .c .bar { margin: 12px 12px 6px; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 6px; background: #fff; border: 1px solid rgba(0,0,0,.06); border-bottom: 2px solid #005fb8; }
+  .c .bar .q { flex: 1; font-size: 14px; }
+  .c .lab { font-size: 13px; font-weight: 600; padding: 10px 22px 6px; }
+  .c .list { padding: 0 6px 6px; }
+  .c .row { height: 44px; padding: 0 16px; border-radius: 4px; position: relative; }
+  .c .row.sel { background: rgba(0,0,0,.045); }
+  .c .row.sel::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: #005fb8; }
+  .c .name span, .c .time { color: #6b6b6b; }
+  .c .foot { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 22px; background: rgba(238,238,238,.9); border-top: 1px solid rgba(0,0,0,.06); font-size: 12px; color: #5f5f5f; }
+  .c .foot .r { margin-left: auto; display: flex; gap: 8px; }
+  .c .btn { height: 30px; padding: 0 12px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; background: #fff; border: 1px solid rgba(0,0,0,.08); color: #1b1b1b; }
+  .c .btn.p { background: #005fb8; border-color: #005fb8; color: #fff; }
+  .c .kbd { background: transparent; color: inherit; opacity: .7; padding: 0; }
+</style>
+</head>
+<body>
+
+<div class="col a">
+  <h2>A. Glass</h2>
+  <p>Dark, see-through panel over your wallpaper, like Raycast and Spotlight. Almost no colour; the file icons and thumbnails are the only colour on screen.</p>
+  <div class="stage">
+    <div class="pop">
+      <div class="bar"><span class="logo"></span><span class="q">invoice</span><span class="kbd">Esc</span></div>
+      <div class="sep"></div>
+      <div class="list" data-list="dark"></div>
+      <div class="foot"><span>6 of 214,882 files · 0.4 ms</span><span class="r"><span>Show in folder <span class="kbd">Ctrl</span><span class="kbd">↵</span></span><span><b>Open</b> <span class="kbd">↵</span></span></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="col b">
+  <h2>B. Paper</h2>
+  <p>Light and airy. A soft outer frame holds two white sheets: the search field and the results. Quiet filter pills, fine outline icons.</p>
+  <div class="stage">
+    <div class="pop">
+      <div class="bar"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5l3.5 3.5"/></svg><span class="q">invoice</span><span class="kbd">Esc</span></div>
+      <div class="card">
+        <div class="lab">Show only</div>
+        <div class="pills"><span class="pill on">All</span><span class="pill">Documents</span><span class="pill">Pictures</span><span class="pill">This month</span></div>
+        <div class="lab">Best matches</div>
+        <div class="list" data-list="light"></div>
+      </div>
+      <div class="foot"><span>Move <span class="kbd">↑</span> <span class="kbd">↓</span></span><span class="r">Show in folder <span class="kbd">Ctrl ↵</span> &nbsp; Open <span class="kbd">↵</span></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="col c">
+  <h2>C. Native Windows</h2>
+  <p>Looks like it shipped with Windows 11: Mica material, Windows' own accent colour and controls, like the new Start menu and PowerToys.</p>
+  <div class="stage">
+    <div class="pop">
+      <div class="bar"><svg width="15" height="15" fill="none" stroke="#5f5f5f" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5l3.5 3.5"/></svg><span class="q">invoice</span></div>
+      <div class="lab">Best matches</div>
+      <div class="list" data-list="fluent"></div>
+      <div class="foot"><span>6 of 214,882 files</span><span class="r"><span class="btn">Show in folder</span><span class="btn p">Open</span></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Small file icons in the style of Windows' own: a page with a folded corner and a coloured band.
+  const ICON = {
+    pdf: "#d93f3f", docx: "#2b6fd6", xlsx: "#1e8a52", jpg: null, zip: "#b88a2a", pptx: "#d0632a",
+  };
+  function fileIcon(ext, dark) {
+    const page = dark ? "#e9e9ee" : "#ffffff";
+    const edge = dark ? "rgba(255,255,255,.0)" : "#d6d6dc";
+    const c = ICON[ext];
+    return `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M6 2.5h9.5L21 8v15a.5.5 0 0 1-.5.5h-14A.5.5 0 0 1 6 23z" fill="${page}" stroke="${edge}"/>
+      <path d="M15.5 2.5V8H21" fill="${dark ? "#c9c9d2" : "#ececf0"}" stroke="${edge}"/>
+      <rect x="3" y="13" width="14" height="7" rx="1.5" fill="${c}"/>
+      <text x="10" y="18.3" font-size="5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Segoe UI">${ext.toUpperCase().slice(0, 4)}</text>
+    </svg>`;
+  }
+  const rows = [
+    { n: "Invoice_INV-4471.pdf", w: "Documents › Bills", t: "Nov 28", e: "pdf" },
+    { n: "Invoice_INV-4470.pdf", w: "Documents › Bills", t: "Nov 21", e: "pdf" },
+    { n: "invoice-template.docx", w: "Documents › Templates", t: "Oct 3", e: "docx" },
+    { n: "Invoice_scan_hotel.jpg", w: "Pictures › Receipts", t: "Sep 30", e: "jpg", img: "linear-gradient(160deg,#e9dfcf,#fbf7f0 50%,#cdbfa8)" },
+    { n: "Invoices_2026.xlsx", w: "Documents › Finance", t: "Sep 12", e: "xlsx" },
+    { n: "Old_invoices.zip", w: "Backups", t: "Aug 2", e: "zip" },
+  ];
+  for (const el of document.querySelectorAll("[data-list]")) {
+    const dark = el.dataset.list === "dark";
+    el.innerHTML = rows.map((r, i) => `
+      <div class="row${i === 0 ? " sel" : ""}">
+        ${r.img ? `<span class="thumb" style="background-image:${r.img}"></span>` : fileIcon(r.e, dark)}
+        <span class="name"><b>${r.n}</b><span>${r.w}</span></span>
+        <span class="time">${r.t}</span>
+      </div>`).join("");
+  }
+</script>
+</body>
+</html>

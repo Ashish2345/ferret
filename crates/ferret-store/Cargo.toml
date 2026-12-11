@@ -1,0 +1,13 @@
+[package]
+name = "ferret-store"
+description = "SQLite databases, migrations, the single writer thread and the in-memory name index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+crossbeam-channel.workspace = true
+memchr.workspace = true
+rusqlite.workspace = true
