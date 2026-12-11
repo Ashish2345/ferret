@@ -16,7 +16,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 anyhow.workspace = true
 chrono = "0.4"
-dirs = "6"
+dirs = "7"
 ferret-index.workspace = true
 ferret-store.workspace = true
 serde = { version = "1", features = ["derive"] }
@@ -30,5 +30,5 @@ windows-sys.workspace = true
 rusqlite.workspace = true
 png = "0.18"
 ureq = { version = "3", features = ["json"] }
-base64 = "0.22"
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Shell"] }
+base64 = "0.23"
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Shell"] }
